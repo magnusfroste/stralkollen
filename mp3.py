@@ -1,61 +1,91 @@
 #!/usr/bin/env python3
-"""mp3.py — färdiga röstfiler för Strålkollen. Läs stemmer.json (generate.py).
-Kör: python3 mp3.py"""
-import hashlib
-import json
-import os
-import subprocess
-import time
-from concurrent.futures import ThreadPoolExecutor
+"""mp3.py – spelar in alla repliker i ljud/lines.js med rösten omni.
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-LJUD = os.path.join(HERE, "public", "ljud")
-os.makedirs(LJUD, exist_ok=True)
+Kör: python3 mp3.py
 
-VOICE = "sv-SE-SofieNeural"
-RATE = "-4%"
+Shipholms publika speak-URL (api.shipholm.com/speak) svarar 403 för allt utom
+appens egna sidor, så inspelningen går via MCP-verktyget speak. Id:na i
+ljud/lines.js behålls, så appen behöver ingen ändring när filerna byts.
+"""
+import json, os, sys, time, urllib.request, urllib.error
 
+D = "/opt/data/projects/skolappar-next/stralkollen"
+LJUD = os.path.join(D, "public", "ljud")
+MCP = "https://api.shipholm.com/mcp"
+KEY = [l.split("=", 1)[1].strip().strip('"').strip("'")
+       for l in open("/opt/data/.env") if l.startswith("MCP_SHIPHOLM_API_KEY=")][0]
 
-def synth(text):
-    fid = hashlib.sha1((VOICE + "|" + text).encode("utf-8")).hexdigest()[:10]
-    path = os.path.join(LJUD, fid + ".mp3")
-    if os.path.exists(path) and os.path.getsize(path) > 400:
-        return fid
-    for forsok in range(8):
-        if forsok:
-            time.sleep(2 + forsok * 3)
-        p = subprocess.run(
-            ["edge-tts", "--text", text, "--voice", VOICE, "--rate", RATE, "--write-media", path],
-            capture_output=True, text=True, timeout=90)
-        if p.returncode == 0 and os.path.exists(path) and os.path.getsize(path) > 400:
-            return fid
-        if forsok >= 3:
-            p = subprocess.run(
-                ["edge-tts", "--text", text, "--voice", VOICE, "--write-media", path],
-                capture_output=True, text=True, timeout=90)
-            if p.returncode == 0 and os.path.exists(path) and os.path.getsize(path) > 400:
-                return fid
-        time.sleep(1)
-    if os.path.exists(path):
-        os.remove(path)
-    return None
+lines = open(os.path.join(LJUD, "lines.js"), encoding="utf-8").read()
+par = json.loads("{" + lines.split("{", 1)[1].rsplit("}", 1)[0] + "}")
+print("repliker:", len(par), flush=True)
 
 
-def main():
-    lista = json.load(open(os.path.join(HERE, "stemmer.json"), encoding="utf-8"))
-    lines, miss = {}, 0
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        for i, (text, fid) in enumerate(zip(lista, pool.map(synth, lista)), 1):
-            if not fid:
-                miss += 1
-                print("MISS", text[:70])
-                continue
-            lines[text] = fid
-            print(f"{i}/{len(lista)}", flush=True)
-    with open(os.path.join(LJUD, "lines.js"), "w", encoding="utf-8") as f:
-        f.write("window.__ROST = " + json.dumps(lines, ensure_ascii=False, indent=1) + ";\n")
-    print(f"klart: {len(lines)} filer, {miss} miss")
-    assert miss == 0, "nån mening saknar fil"
+def mcp(name, args, försök=5):
+    sist = None
+    for k in range(försök):
+        try:
+            h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+                 "Authorization": "Bearer " + KEY}
+            req = urllib.request.Request(MCP, data=json.dumps({
+                "jsonrpc": "2.0", "id": 1, "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                           "clientInfo": {"name": "hermes", "version": "1"}}}).encode(), headers=h)
+            with urllib.request.urlopen(req, timeout=120) as r:
+                sid = r.headers.get("Mcp-Session-Id")
+                r.read()
+            h2 = dict(h)
+            if sid:
+                h2["Mcp-Session-Id"] = sid
+            req2 = urllib.request.Request(MCP, data=json.dumps({
+                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": name, "arguments": args}}).encode(), headers=h2)
+            with urllib.request.urlopen(req2, timeout=600) as r:
+                rå = r.read().decode()
+            d = json.loads(rå.split("data:", 1)[1] if rå.startswith("data:") else rå)
+            if "error" in d:
+                raise RuntimeError(str(d["error"])[:200])
+            return json.loads(d["result"]["content"][0]["text"])
+        except Exception as e:
+            sist = e
+            print(f"  {name}-fel ({k+1}): {str(e)[:100]}", flush=True)
+            time.sleep(4 * (k + 1))
+    raise sist
 
 
-main()
+röst = mcp("voices", {})
+omni = [v for v in (röst.get("voices") or röst) if v.get("id") == "omni"] if isinstance(röst, (list, dict)) else []
+print("omni:", json.dumps(omni)[:300], flush=True)
+
+rader = [{"id": fid, "text": text} for text, fid in par.items()]
+svar = mcp("speak", {"lines": rader, "voice": "omni"})
+ut = svar.get("files") or svar.get("lines") or svar.get("urls") or []
+print("svar nycklar:", list(svar)[:8], "| rader:", len(ut), flush=True)
+
+klara, fel = 0, []
+for post in ut:
+    fid = post.get("id")
+    url = post.get("url")
+    if not fid or not url:
+        fel.append((fid, "ingen url"))
+        continue
+    mål = os.path.join(LJUD, fid + ".mp3")
+    try:
+        with urllib.request.urlopen(url, timeout=180) as r:
+            data = r.read()
+        if len(data) < 4000 or data[:3] not in (b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xfa"):
+            raise ValueError(f"inte mp3 ({len(data)} B)")
+        tmp = mål + ".ny"
+        open(tmp, "wb").write(data)
+        os.replace(tmp, mål)
+        klara += 1
+    except Exception as e:
+        fel.append((fid, str(e)[:80]))
+
+print(f"nedladdade {klara} av {len(rader)}", flush=True)
+if fel:
+    print("fel:", fel, flush=True)
+tomma = [f for f in os.listdir(LJUD) if f.endswith(".mp3") and os.path.getsize(os.path.join(LJUD, f)) < 4000]
+print("mp3 på disk:", len([f for f in os.listdir(LJUD) if f.endswith('.mp3')]), "| tomma:", tomma, flush=True)
+if isinstance(svar, dict) and svar.get("attribution"):
+    print("attribution från speak:", svar["attribution"], flush=True)
+sys.exit(1 if fel or tomma else 0)
