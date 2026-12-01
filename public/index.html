@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Strålkollen – partikelstrålning och elektromagnetisk strålning, fysik åk 7–9</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Strålkollen i fysik åk 7–9: vad stoppar alfa-, beta- och gammastrålning, och vilken strålning är joniserande? Frågan läses upp.">
+<meta name="theme-color" content="#FBF7EF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="startskarm">
+  <div class="startinre">
+    <div id="startkotte" aria-hidden="true"></div>
+    <h1>Strålkollen</h1>
+    <p class="starttext">Det finns tre slags strålning från atomer. Alfastrålning är tunga partiklar, betastrålning är lätta elektroner och gammastrålning är vågor av ljus med hög energi. Ju högre energi, desto tjockare skärm behövs för att stoppa den. Tryck på rätt skärm – rätt svar ger en stjärna, och fel kostar inget: försök igen, och efter två försök pulserar rätt kort.</p>
+    <button id="spela" class="play" type="button">Spela</button>
+    <p class="starttext liten">Åk 7–9, fysik. En runda tar ungefär fem minuter.</p>
+    <div class="larare">
+      <h2>För dig som är vuxen</h2>
+      <p><strong>Lgr22, fysik åk 7–9:</strong> ”Partikelstrålning och elektromagnetisk strålning, deras användningsområden och risker.” (FY.7-9.1.5)</p>
+      <p>Appen tränar strålslagen och vad som skyddar mot dem. Nivå 1 frågar vilken skärm som stoppar strålningen (alfa stoppas av papper, beta av aluminium, gamma av bly eller betong). Nivå 2 vänder på frågan: materialet är givet och eleven väljer strålslaget. Nivå 3 handlar om riskerna: är strålningen joniserande eller inte? Frågan skrivs och läses upp, så appen fungerar med ljudet avstängt.</p>
+      <p>Fakta: strålslagens räckvidd och skärmar följer grundläggande fysik (alfa: några cm luft eller ett papper; beta: några mm metall; gamma: tjock bly- eller betongskärm). Joniserande strålning kan slå loss elektroner från atomer och skada celler; icke-joniserande strålning har för låg energi för det. Källor för kunskapskravet: Skolverket, Lgr22. Inga konton, ingen reklam, inga länkar ut, inga uppgifter om barn.</p>
+    </div>
+  </div>
+</div>
+
+<header id="hud" hidden>
+  <button id="nivaKnapp" type="button" aria-label="Byt nivå">Nivå 1</button>
+  <span class="stjarna" aria-hidden="true">★</span><span id="stjarnText" aria-label="stjärnor i denna nivå">0</span>
+  <span id="prickar" aria-hidden="true"></span>
+  <button id="ljud" type="button" aria-label="Stäng av ljudet" aria-pressed="true">🔊</button>
+</header>
+
+<main id="spel" hidden>
+  <p id="fragText" aria-live="polite"></p>
+  <div id="scen" aria-label="Strålningen eller materialet"></div>
+  <p id="svarText" aria-live="polite"></p>
+  <div id="bricka" aria-label="Svarskort"></div>
+  <div id="nastarad">
+    <button id="nasta" type="button" hidden>Nästa</button>
+  </div>
+</main>
+
+<div id="ruta" hidden>
+  <div class="ruteinre">
+    <div id="rutaKotte" aria-hidden="true"></div>
+    <p id="rutaText"></p>
+    <div id="rutaSiffra"></div>
+    <button id="rutaKnapp" type="button" aria-label="Nästa nivå">↻</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="ljud/lines.js"></script>
+<script src="ljud/rosten.js"></script>
+<script src="app.js"></script>
+<script src="https://www.skolappar.org/kotten.js" defer></script>
+</body>
+</html>
