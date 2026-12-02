@@ -52,16 +52,22 @@ const ART = {
       <line x1="25" y1="40" x2="25" y2="60"/><line x1="50" y1="40" x2="50" y2="60"/><line x1="75" y1="40" x2="75" y2="60"/>
       <line x1="38" y1="60" x2="38" y2="82"/><line x1="64" y1="60" x2="64" y2="82"/></g></svg>`,
   k_rontgen: () => `<svg viewBox="0 0 100 100" role="img" aria-label="Röntgenbild">
-      <rect x="12" y="16" width="76" height="68" rx="8" fill="#20304A"/>
-      <path d="M40 28 v14 a8 8 0 0 0 0 16 v14" fill="none" stroke="#EAF2FF" stroke-width="7" stroke-linecap="round"/>
-      <path d="M60 28 v14 a8 8 0 0 1 0 16 v14" fill="none" stroke="#EAF2FF" stroke-width="7" stroke-linecap="round"/></svg>`,
+      <rect x="12" y="12" width="76" height="76" rx="6" fill="#20304A"/>
+      <rect x="47" y="20" width="6" height="60" rx="3" fill="#EAF2FF"/>
+      <g fill="none" stroke="#EAF2FF" stroke-width="4" stroke-linecap="round">
+      <path d="M46 30 q-20 -2 -24 14"/><path d="M46 42 q-20 -2 -24 14"/><path d="M46 54 q-18 -2 -22 12"/>
+      <path d="M54 30 q20 -2 24 14"/><path d="M54 42 q20 -2 24 14"/><path d="M54 54 q18 -2 22 12"/></g></svg>`,
   k_radon: () => `<svg viewBox="0 0 100 100" role="img" aria-label="Hus med radon i källaren">
-      <path d="M18 52 L50 24 L82 52 Z" fill="#B5651D"/>
-      <rect x="28" y="52" width="44" height="30" fill="#E0C9A6"/>
-      <circle cx="50" cy="70" r="7" fill="#8B5E34"/><circle cx="50" cy="70" r="3" fill="#5C3A20"/></svg>`,
+      <rect x="6" y="64" width="88" height="30" fill="#8B5E34"/>
+      <path d="M18 42 L50 14 L82 42 Z" fill="#B5651D"/>
+      <rect x="28" y="42" width="44" height="24" fill="#E0C9A6"/>
+      <rect x="44" y="50" width="12" height="16" fill="#8B5E34"/>
+      <rect x="28" y="66" width="44" height="22" fill="#5C3A20"/>
+      <g fill="#C9E86B"><circle cx="38" cy="82" r="4"/><circle cx="50" cy="76" r="5"/><circle cx="62" cy="82" r="4"/><circle cx="44" cy="72" r="3"/><circle cx="57" cy="70" r="3"/></g></svg>`,
   k_gamma: () => `<svg viewBox="0 0 100 100" role="img" aria-label="Varningsskylt för strålning">
-      <circle cx="50" cy="50" r="9" fill="#2C2A26"/>
-      <g fill="#F2B705"><path d="M50 50 L50 14 A36 36 0 0 1 81 32 Z"/><path d="M50 50 L81 68 A36 36 0 0 1 50 86 Z"/><path d="M50 50 L19 68 A36 36 0 0 1 19 32 Z"/></g></svg>`,
+      <path d="M50 8 L94 86 H6 Z" fill="#F2B705" stroke="#2C2A26" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="50" cy="60" r="5" fill="#2C2A26"/>
+      <g fill="#2C2A26"><path d="M50 60 L41 44 A18 18 0 0 1 59 44 Z"/><path d="M50 60 L68 60 A18 18 0 0 1 59 76 Z"/><path d="M50 60 L41 76 A18 18 0 0 1 32 60 Z"/></g></svg>`,
   k_mobil: () => `<svg viewBox="0 0 100 100" role="img" aria-label="Mobiltelefon">
       <rect x="32" y="12" width="36" height="76" rx="8" fill="#2C3E50"/>
       <rect x="37" y="22" width="26" height="50" rx="3" fill="#7FB2E5"/><circle cx="50" cy="80" r="4" fill="#9FB6C9"/></svg>`,
