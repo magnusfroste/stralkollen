@@ -96,3 +96,6 @@ h1{font-size:2rem;margin:.2rem 0 .4rem;letter-spacing:.5px}
 .rost{font-size:.85rem;color:var(--damp);margin:.6rem 0 0}
 /* the revision, small at the bottom of the start screen */
 .version{font-size:.8rem;opacity:.65;margin:.8rem 0 0;text-align:center}
+
+/* Skolappar's Kotten sits in the top-left corner: on a narrow screen the start screen begins below its 80 × 80 px */
+@media (max-width:600px){.startinre{padding-top:72px}}
